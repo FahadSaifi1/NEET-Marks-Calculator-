@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEET Score Calculator — Official NTA Scheme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00C896;
+    --green-dim: #00c89620;
+    --green-mid: #00c89640;
+    --red: #FF4D6D;
+    --red-dim: #ff4d6d18;
+    --amber: #FFB830;
+    --amber-dim: #ffb83018;
+    --bg: #0A0C0F;
+    --surface: #111417;
+    --surface2: #181B1F;
+    --border: #ffffff0f;
+    --border2: #ffffff18;
+    --text: #F0EDE8;
+    --muted: #6B6F78;
+    --mono: 'DM Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  header {
+    padding: 60px 0 40px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid var(--green-mid);
+    padding: 5px 14px;
+    border-radius: 40px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .eyebrow-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%,100%{opacity:1;transform:scale(1)}
+    50%{opacity:0.4;transform:scale(0.8)}
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(38px, 8vw, 76px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  h1 .accent { color: var(--green); }
+
+  .sub {
+    margin-top: 14px;
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  @keyframes fadeUp {
+    from{opacity:0;transform:translateY(16px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  .scheme-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 32px 0 12px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .scheme-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 16px 32px;
+    border-radius: 14px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    min-width: 110px;
+  }
+
+  .pill-mark {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  .pill-lbl {
+    font-size: 10px;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .nta-note {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.35s ease both;
+  }
+
+  .calc-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 40px;
+    animation: fadeUp 0.6s 0.4s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .calc-card::after {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, #00c89608 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .slider-group { margin-bottom: 30px; }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .s-name {
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .s-val-wrap { display: flex; align-items: baseline; gap: 6px; }
+
+  .s-count {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 500;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .s-pts {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].green { background: linear-gradient(to right, var(--green) var(--pct,50%), #ffffff14 var(--pct,50%)); }
+  input[type="range"].red   { background: linear-gradient(to right, var(--red) var(--pct,11%), #ffffff14 var(--pct,11%)); }
+  input[type="range"].gray  { background: linear-gradient(to right, #444 var(--pct,39%), #ffffff14 var(--pct,39%)); }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px #ffffff20;
+    transition: box-shadow 0.15s;
+  }
+
+  input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px #ffffff15; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  .bd-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .bd-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .bd-row:last-child { border-bottom: none; }
+  .bd-lhs { color: var(--muted); font-weight: 300; }
+  .bd-rhs { font-family: var(--mono); font-weight: 500; }
+
+  .score-display {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px 0 20px;
+  }
+
+  .score-num {
+    font-family: var(--display);
+    font-size: clamp(64px, 15vw, 120px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    transition: color 0.4s ease;
+  }
+
+  .score-denom {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--muted);
+    padding-bottom: 8px;
+  }
+
+  .prog-track {
+    height: 6px;
+    background: #ffffff0d;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .prog-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.4s ease, background 0.4s ease;
+  }
+
+  .prog-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .warn-box {
+    background: #ffb83012;
+    border: 1px solid #ffb83035;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--amber);
+    margin-top: 12px;
+    display: none;
+    font-family: var(--mono);
+  }
+
+  .rank-badge {
+    text-align: center;
+    margin-top: 24px;
+    padding: 18px 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    display: none;
+  }
+
+  .rank-lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .rank-text {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .strat-section {
+    margin-top: 48px;
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+
+  .section-hd {
+    font-family: var(--display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .strat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .strat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 18px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .strat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+  .strat-icon {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: var(--green);
+  }
+
+  .strat-title {
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .strat-body {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  footer {
+    text-align: center;
+    padding: 60px 0 40px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    animation: fadeUp 0.6s 0.6s ease both;
+  }
+
+  footer a { color: var(--green); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 0 16px; }
+    header { padding: 40px 0 24px; }
+    .eyebrow { font-size: 9px; padding: 4px 12px; margin-bottom: 16px; }
+    .sub { font-size: 13px; margin-top: 12px; padding: 0 10px; line-height: 1.5; }
+    .calc-card { padding: 24px 16px; border-radius: 16px; }
+    .calc-card::after { display: none; }
+    .scheme-row { gap: 8px; margin: 24px 0 12px; flex-wrap: nowrap; }
+    .scheme-pill { min-width: unset; flex: 1; padding: 12px 4px; border-radius: 10px; }
+    .pill-mark { font-size: 22px; }
+    .pill-lbl { font-size: 8px; letter-spacing: 0.02em; }
+    .slider-group { margin-bottom: 24px; }
+    .slider-head { margin-bottom: 8px; }
+    .s-name { font-size: 11px; }
+    .s-count { font-size: 18px; min-width: 24px; }
+    .s-pts { font-size: 11px; }
+    .bd-row { font-size: 12px; }
+    .score-num { font-size: 64px; }
+    .score-display { padding: 24px 0 16px; }
+    .rank-text { font-size: 15px; }
+    .rank-badge { padding: 14px 16px; margin-top: 16px; }
+    .strat-section { margin-top: 36px; }
+    .strat-grid { grid-template-columns: 1fr; gap: 10px; }
+    .strat-card { padding: 16px; }
+    footer { padding: 40px 16px 30px; font-size: 10px; line-height: 1.6; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><span class="eyebrow-dot"></span>Official NTA Marking Scheme 2026</div>
+    <h1>NEET Score<br><span class="accent">Calculator</span></h1>
+    <p class="sub">180 questions · 720 marks · Powered by official NTA rules</p>
+  </header>
+
+  <div class="scheme-row">
+    <div class="scheme-pill">
+      <span class="pill-mark" style="color:var(--green)">+4</span>
+      <span class="pill-lbl">Correct</span>
+    </div>
+    <div class="scheme-pill">
+      <span class="pill-mark" style="color:var(--red)">−1</span>
+      <span class="pill-lbl">Wrong</span>
+    </div>
+    <div class="scheme-pill">
+      <span class="pill-mark" style="color:var(--muted)">0</span>
+      <span class="pill-lbl">Skipped</span>
+    </div>
+  </div>
+
+  <p class="nta-note">Source: NTA official bulletin · Skipping carries zero penalty</p>
+
+  <div class="calc-card">
+
+    <div class="slider-group">
+      <div class="slider-head">
+        <span class="s-name" style="color:var(--green)">Correct answers</span>
+        <div class="s-val-wrap">
+          <span class="s-count" style="color:var(--green)" id="cv">90</span>
+          <span class="s-pts" id="cpts">+360 marks</span>
+        </div>
+      </div>
+      <input type="range" id="c" class="green" min="0" max="180" value="90" step="1" oninput="calc()">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-head">
+        <span class="s-name" style="color:var(--red)">Wrong answers</span>
+        <div class="s-val-wrap">
+          <span class="s-count" style="color:var(--red)" id="wv">20</span>
+          <span class="s-pts" id="wpts">−20 marks</span>
+        </div>
+      </div>
+      <input type="range" id="w" class="red" min="0" max="180" value="20" step="1" oninput="calc()">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-head">
+        <span class="s-name" style="color:var(--muted)">Skipped / left</span>
+        <div class="s-val-wrap">
+          <span class="s-count" style="color:var(--muted)" id="sv">70</span>
+          <span class="s-pts">0 marks</span>
+        </div>
+      </div>
+      <input type="range" id="s" class="gray" min="0" max="180" value="70" step="1" oninput="calc()">
+    </div>
+
+    <div class="warn-box" id="warn">⚠ Total exceeds 180 questions — adjust sliders</div>
+
+    <hr class="divider">
+
+    <p class="bd-label">Score breakdown</p>
+
+    <div>
+      <div class="bd-row">
+        <span class="bd-lhs">Correct <span id="c2">90</span> × 4</span>
+        <span class="bd-rhs" style="color:var(--green)" id="cpts2">+360</span>
+      </div>
+      <div class="bd-row">
+        <span class="bd-lhs">Wrong <span id="w2">20</span> × 1 (deducted)</span>
+        <span class="bd-rhs" style="color:var(--red)" id="wpts2">−20</span>
+      </div>
+      <div class="bd-row">
+        <span class="bd-lhs">Skipped <span id="s2">70</span> × 0</span>
+        <span class="bd-rhs" style="color:var(--muted)">0</span>
+      </div>
+    </div>
+
+    <div class="score-display">
+      <span class="score-num" id="final">340</span>
+      <span class="score-denom">/ 720</span>
+    </div>
+
+    <div class="prog-track">
+      <div class="prog-fill" id="pbar" style="width:47%;background:var(--green)"></div>
+    </div>
+    <div class="prog-meta">
+      <span id="pct-label">47% of maximum</span>
+      <span id="rank-est" style="color:var(--green)">Good range</span>
+    </div>
+
+    <div class="rank-badge" id="rank-badge">
+      <p class="rank-lbl">Estimated performance band</p>
+      <p class="rank-text" id="rank-text">—</p>
+    </div>
+  </div>
+
+  <div class="strat-section">
+    <p class="section-hd">Smart exam strategy</p>
+    <div class="strat-grid">
+      <div class="strat-card">
+        <div class="strat-icon">0</div>
+        <p class="strat-title">Skip is safe</p>
+        <p class="strat-body">Skipping costs zero marks. Never guess blindly — skip if completely unsure about a question.</p>
+      </div>
+      <div class="strat-card">
+        <div class="strat-icon">−1</div>
+        <p class="strat-title">Small penalty</p>
+        <p class="strat-body">Wrong answer only deducts 1 mark. Eliminate even 1 option from 4 and the math favors attempting.</p>
+      </div>
+      <div class="strat-card">
+        <div class="strat-icon">600+</div>
+        <p class="strat-title">Top college target</p>
+        <p class="strat-body">150 correct with under 15 wrong = 585+ marks. That's government medical college territory.</p>
+      </div>
+      <div class="strat-card">
+        <div class="strat-icon">Bio</div>
+        <p class="strat-title">Biology = 360 marks</p>
+        <p class="strat-body">Half your marks are in Biology alone. NCERT mastery here is where rank 1 is won or lost.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div style="margin-bottom: 12px;">Built for NEET aspirants &nbsp;·&nbsp; Marking as per <a href="https://nta.ac.in" target="_blank">NTA official bulletin</a> &nbsp;·&nbsp; 180 questions · Max 720 marks</div>
+    <div style="font-size: 9px; opacity: 0.6; letter-spacing: 0.08em; text-transform: uppercase;">Designed and developed by Fahad Saifi</div>
+  </footer>
+
+</div>
+
+<script>
+function calc() {
+  const c = parseInt(document.getElementById('c').value);
+  const w = parseInt(document.getElementById('w').value);
+  const s = parseInt(document.getElementById('s').value);
+
+  document.getElementById('c').style.setProperty('--pct', Math.round((c/180)*100)+'%');
+  document.getElementById('w').style.setProperty('--pct', Math.round((w/180)*100)+'%');
+  document.getElementById('s').style.setProperty('--pct', Math.round((s/180)*100)+'%');
+
+  document.getElementById('cv').textContent = c;
+  document.getElementById('wv').textContent = w;
+  document.getElementById('sv').textContent = s;
+  document.getElementById('c2').textContent = c;
+  document.getElementById('w2').textContent = w;
+  document.getElementById('s2').textContent = s;
+
+  const cPts = c * 4;
+  const wPts = w;
+  const score = cPts - wPts;
+
+  document.getElementById('cpts').textContent = '+' + cPts + ' marks';
+  document.getElementById('wpts').textContent = '−' + wPts + ' marks';
+  document.getElementById('cpts2').textContent = '+' + cPts;
+  document.getElementById('wpts2').textContent = '−' + wPts;
+
+  const total = c + w + s;
+  document.getElementById('warn').style.display = total > 180 ? 'block' : 'none';
+
+  const finalEl = document.getElementById('final');
+  finalEl.textContent = score;
+
+  let color, rankText, rankEst;
+
+  if (score >= 650) {
+    color = '#00C896';
+    rankText = 'Rank 1–100 territory — exceptional'; rankEst = 'Rank 1 range';
+  } else if (score >= 600) {
+    color = '#00C896';
+    rankText = 'Top 500 — strong government MBBS seat'; rankEst = 'Top 500';
+  } else if (score >= 550) {
+    color = '#00C896';
+    rankText = 'Top 1,000–3,000 — government MBBS'; rankEst = 'Top 3000';
+  } else if (score >= 450) {
+    color = '#FFB830';
+    rankText = 'Top 10,000–30,000 — government/private mix'; rankEst = 'Competitive';
+  } else if (score >= 360) {
+    color = '#FFB830';
+    rankText = 'Qualifying range — private colleges'; rankEst = 'Qualifying';
+  } else if (score >= 0) {
+    color = '#FF4D6D';
+    rankText = 'Below competitive range — needs improvement'; rankEst = 'Below target';
+  } else {
+    color = '#FF4D6D';
+    rankText = 'Negative score — avoid random guessing'; rankEst = 'Negative';
+  }
+
+  finalEl.style.color = color;
+
+  const pct = Math.max(0, Math.min(100, Math.round((score / 720) * 100)));
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('pbar').style.background = color;
+  document.getElementById('pct-label').textContent = pct + '% of maximum';
+  document.getElementById('rank-est').textContent = rankEst;
+  document.getElementById('rank-est').style.color = color;
+
+  const badge = document.getElementById('rank-badge');
+  badge.style.display = 'block';
+  badge.style.borderColor = color + '30';
+  document.getElementById('rank-text').textContent = rankText;
+  document.getElementById('rank-text').style.color = color;
+}
+
+calc();
+</script>
+
+</body>
+</html>
