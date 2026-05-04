@@ -598,9 +598,27 @@ function calc() {
   document.getElementById('wpts2').textContent = '−' + wPts;
 
   const total = c + w + s;
-  document.getElementById('warn').style.display = total > 180 ? 'block' : 'none';
-
+  const warnEl = document.getElementById('warn');
   const finalEl = document.getElementById('final');
+  const badge = document.getElementById('rank-badge');
+
+  if (total !== 180) {
+    warnEl.style.display = 'block';
+    warnEl.innerHTML = '⚠ Total questions must be exactly 180 (Currently: <b>' + total + '</b>) &nbsp;—&nbsp; Adjust sliders';
+    
+    finalEl.textContent = '—';
+    finalEl.style.color = 'var(--muted)';
+    document.getElementById('pbar').style.width = '0%';
+    document.getElementById('pbar').style.background = 'var(--border)';
+    document.getElementById('pct-label').textContent = 'Waiting for exact 180...';
+    document.getElementById('rank-est').textContent = '—';
+    document.getElementById('rank-est').style.color = 'var(--muted)';
+    badge.style.display = 'none';
+    return;
+  } else {
+    warnEl.style.display = 'none';
+  }
+
   finalEl.textContent = score;
 
   let color, rankText, rankEst;
@@ -637,7 +655,6 @@ function calc() {
   document.getElementById('rank-est').textContent = rankEst;
   document.getElementById('rank-est').style.color = color;
 
-  const badge = document.getElementById('rank-badge');
   badge.style.display = 'block';
   badge.style.borderColor = color + '30';
   document.getElementById('rank-text').textContent = rankText;
